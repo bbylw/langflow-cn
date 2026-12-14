@@ -39,9 +39,9 @@ docker run -p 7860:7860 \
 
 更多信息参见 [Docker 镜像默认值](https://docs.langflow.org/deployment-docker#docker-image-security-defaults)。
 
-然后通过 `http://localhost:7860/` 访问 Langflow。
+然后通过 `http://localhost:7860/` 访问 Langflow，用用户名 `langflow` 和你设置的密码登录。
 
-该命令启动的是一个预构建 Docker 镜像，并为本地开发启用了自动登录。若要更灵活地控制配置，参见[使用 Docker Compose](https://docs.langflow.org/deployment-docker#docker-compose)。
+该命令启动的是一个预构建 Docker 镜像，默认要求登录。若要更灵活地控制配置，参见[使用 Docker Compose](https://docs.langflow.org/deployment-docker#docker-compose)。
 
 ## 使用 Docker Compose
 
@@ -61,13 +61,24 @@ Langflow 仓库在 `docker_example/docker-compose.yml` 提供了一个开箱即�
    cd langflow/docker_example
    ```
 
-3. 运行 Docker Compose 文件：
+3. 在该目录创建 `.env` 文件，为超级管理员和 PostgreSQL 分别设置强密码：
+
+   ```text
+   LANGFLOW_SUPERUSER_PASSWORD='SUPERUSER_PASSWORD'
+   POSTGRES_PASSWORD='POSTGRES_PASSWORD'
+   ```
+
+   Compose 文件要求这两个值都存在。它在拼接 `LANGFLOW_DATABASE_URL` 时会对原始 PostgreSQL 密码做百分号编码，并让 PostgreSQL 只留在 Compose 私有网络中，不向宿主机发布端口。
+
+   保留单引号，Compose 才能原样保留 `$` 等字符；密码里的单引号用 `\'` 转义。例如 `POSTGRES_PASSWORD='Example$pass\'word'` 存下的原始密码是 `Example$pass'word`，引号本身不属于密码。
+
+4. 运行 Docker Compose 文件：
 
    ```bash
    docker compose up
    ```
 
-4. 通过 `http://localhost:7860/` 访问 Langflow。
+5. 通过 `http://localhost:7860/` 访问 Langflow，用用户名 `langflow` 和你设置的密码登录。
 
 ## 自定义 Docker Compose 文件
 
@@ -288,9 +299,12 @@ make dcdev_up
 |---|---|---|
 | `LANGFLOW_DATABASE_URL` | `postgresql://langflow:langflow@postgres:5432/langflow` | PostgreSQL 连接字符串 |
 | `LANGFLOW_SUPERUSER` | `langflow` | 初始管理员用户名 |
+| `LANGFLOW_AUTO_LOGIN` | `false` | 除非明确为本地开发开启，否则要求登录 |
 | `LANGFLOW_CONFIG_DIR` | `/var/lib/langflow` | Langflow 配置与数据目录 |
 
-`LANGFLOW_SUPERUSER_PASSWORD` 未在 compose 文件中设置。默认 `LANGFLOW_AUTO_LOGIN=true` 时，Langflow 会为自动登录账户生成一个随机的引导密码。若设置 `LANGFLOW_AUTO_LOGIN=false`，则必须在启动前把 `LANGFLOW_SUPERUSER_PASSWORD` 设为强密码，旧值 `langflow` 不再允许使用。
+启动前在仓库根目录的 `.env` 里设置 `LANGFLOW_SUPERUSER_PASSWORD` 为强密码。该服务通过 `env_file: ../.env` 加载该文件，但不会用它覆盖 `environment:` 块里的认证值；要换用户名，同样在该文件里设置 `LANGFLOW_SUPERUSER`。在可信的本地开发环境里，可以在同一个文件设置 `LANGFLOW_AUTO_LOGIN=true` 改用自动登录；不设置时保持镜像默认的 `false`。关闭自动登录后，旧密码 `langflow` 不再允许使用。
+
+只在 shell 里导出这些认证变量不会传给该服务，必须写进仓库根目录的 `.env`。
 
 要覆盖这些值，直接编辑 `docker/dev.docker-compose.yml`。
 
@@ -298,15 +312,32 @@ make dcdev_up
 
 ## 升级 Langflow Docker 镜像
 
-要在不丢失数据库或 Flow 的情况下升级 Langflow Docker 部署，请按以下步骤操作：
+如果现有实例使用自动登录，先按[从自动登录升级](https://docs.langflow.org/api-keys-and-authentication#upgrade-from-auto-login)把账户准备好密码登录，再切到要求认证的镜像。只设置 `LANGFLOW_SUPERUSER_PASSWORD` 不会重置已有账户的非旧版密码。
 
-1. 把数据保存在持久化卷上，这样升级 Langflow 时只需替换容器镜像。为 Langflow 数据和数据库使用 Docker 卷或绑定挂载，使其在容器之外持久化。例如，下面的 Docker Compose 文件为 Langflow 数据使用绑定挂载（宿主机上的 `./langflow-data`），为 PostgreSQL 数据库使用命名卷（`langflow-postgres`）：
+:::caution
+先确认容器把数据存在哪里。除非设置了 `LANGFLOW_DATABASE_URL` 或 `LANGFLOW_SAVE_DB_IN_CONFIG_DIR=true`，SQLite 数据库存在容器内部，而不是挂载卷上。除非把 `LANGFLOW_CONFIG_DIR` 指向挂载路径，密钥与上传文件也存在容器内部。即使挂了卷，删除或重建容器都会丢掉这些数据。若当前容器没有这些设置，先按[把数据迁到卷](#把数据从容器迁到卷)处理，再升级。
+:::
+
+要在不丢失数据库或 Flow 的情况下升级 Langflow Docker 部署，请按以下步骤操作。使用快速上手 Compose 文件时，先确保 `.env` 里的 `POSTGRES_PASSWORD` 等于当前数据库密码，并保留前面要求的引号写法。若同时要改密码，先在现有卷上轮换角色密码；只改环境变量不会更新已初始化卷里的密码。
+
+1. 把数据保存在持久化卷上，这样升级 Langflow 时只需替换容器镜像。在 `LANGFLOW_CONFIG_DIR` 指向的路径挂载 Docker 卷或绑定挂载，并让数据库留在容器之外。用 PostgreSQL 时设置 `LANGFLOW_DATABASE_URL`；继续用 SQLite 时设置 `LANGFLOW_SAVE_DB_IN_CONFIG_DIR=true`，让数据库存进配置目录。例如，下面的 Docker Compose 文件为 Langflow 数据使用绑定挂载（宿主机上的 `./langflow-data`），为 PostgreSQL 数据库使用命名卷（`langflow-postgres`）：
 
    ```yaml
    services:
      langflow:
-       image: langflowai/langflow:1.11.0
+       image: langflowai/langflow:1.13.0
+       ports:
+         - "7860:7860"
+       depends_on:
+         - postgres
+       command:
+         - /bin/sh
+         - -c
+         - |
+           export LANGFLOW_DATABASE_URL="$(python -c 'import os; from urllib.parse import quote; print("postgresql://langflow:" + quote(os.environ["POSTGRES_PASSWORD"], safe="") + "@postgres:5432/langflow")')"
+           exec langflow run
        environment:
+         - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
          - LANGFLOW_CONFIG_DIR=/app/langflow
          - LANGFLOW_SUPERUSER_PASSWORD=${LANGFLOW_SUPERUSER_PASSWORD}
        volumes:
@@ -316,17 +347,30 @@ make dcdev_up
        # not silently roll its OS, which triggers a glibc collation mismatch
        # warning on existing volumes. See https://github.com/langflow-ai/langflow/issues/9608
        image: postgres:16-trixie
+       environment:
+         POSTGRES_USER: langflow
+         POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+         POSTGRES_DB: langflow
        volumes:
          - langflow-postgres:/var/lib/postgresql/data
    volumes:
      langflow-postgres:
    ```
 
+   启动前在 `.env` 里设置 `POSTGRES_PASSWORD`。启动命令在拼接 `LANGFLOW_DATABASE_URL` 时会对原始密码做百分号编码，保留保留字符；PostgreSQL 只通过 Compose 私有网络在 `postgres:5432` 提供服务，不向宿主机发布端口。
+
+   在 Linux 上，`./langflow-data` 不存在时 Docker 会以 `root` 身份创建它，Langflow 启动会报 `PermissionError`。启动前先创建该目录，并把所有者设为 Langflow 用户（UID `1000`）：
+
+   ```bash
+   mkdir -p langflow-data
+   sudo chown -R 1000:0 langflow-data
+   ```
+
    更多示例参见 [Docker Compose 配置](https://docs.langflow.org/deployment-docker#docker-compose) 和 [docker_example compose 文件](https://github.com/langflow-ai/langflow/blob/main/docker_example/docker-compose.yml)。
 
 2. 拉取新镜像，并更新 `docker-compose.yml` 或 `docker run` 命令中的镜像标签。
 
-   使用 Docker Compose 时，在 compose 文件中设置镜像，例如 `image: langflowai/langflow:1.11.0`，然后拉取：
+   使用 Docker Compose 时，在 compose 文件中设置镜像，例如 `image: langflowai/langflow:1.13.0`，然后拉取：
 
    ```bash
    docker compose pull
@@ -335,7 +379,7 @@ make dcdev_up
    使用 `docker run` 时，拉取镜像：
 
    ```bash
-   docker pull langflowai/langflow:1.11.0
+   docker pull langflowai/langflow:1.13.0
    ```
 
 3. 重启容器。相同的卷会重新挂载，数据库和 Flow 得以保留。
@@ -346,18 +390,79 @@ make dcdev_up
    docker compose up -d
    ```
 
-   使用 `docker run` 时，使用相同的卷挂载和新的镜像标签：
+   使用 `docker run` 时，停止并删除旧容器，再用相同的卷挂载和新的镜像标签启动新容器：
 
    ```bash
    docker run -p 7860:7860 \
      -v langflow-data:/app/langflow \
+     -e LANGFLOW_CONFIG_DIR=/app/langflow \
+     -e LANGFLOW_SAVE_DB_IN_CONFIG_DIR=true \
      -e LANGFLOW_SUPERUSER_PASSWORD=SUPERUSER_PASSWORD \
-     langflowai/langflow:1.11.0
+     langflowai/langflow:1.13.0
    ```
 
-   把 `SUPERUSER_PASSWORD` 替换为 Langflow 超级管理员的强密码。
+   把 `SUPERUSER_PASSWORD` 替换为 Langflow 超级管理员的强密码。该命令把 SQLite 数据库、密钥与上传文件都存进 `langflow-data` 卷。若要用 PostgreSQL，把 `LANGFLOW_SAVE_DB_IN_CONFIG_DIR=true` 换成 `LANGFLOW_DATABASE_URL`。
 
 这种方式让持久化卷与 Langflow 容器分离，因此升级 Langflow 应用时不会丢失数据。
+
+### 把数据从容器迁到卷 {#把数据从容器迁到卷}
+
+如果现有容器启动时既没有 `LANGFLOW_DATABASE_URL` 也没有 `LANGFLOW_SAVE_DB_IN_CONFIG_DIR=true`，它的 SQLite 数据库就在容器内部；若同时没设置 `LANGFLOW_CONFIG_DIR`，密钥与上传文件也在内部。没有原密钥，Langflow 无法解密已保存的凭据，例如 **Credential** 类型的全局变量。
+
+删除容器前，先把这些数据复制到卷：
+
+1. 容器运行期间，列出内部的全部数据文件：
+
+   ```bash
+   docker exec OLD_CONTAINER sh -c 'find / -xdev \( -name "langflow*.db" -o -name secret_key \) 2>/dev/null'
+   ```
+
+   把 `OLD_CONTAINER` 换成容器名或 ID，可用 `docker ps` 查找。输出里的路径随镜像版本不同，例如：
+
+   ```text
+   /app/data/.cache/langflow/secret_key
+   /app/.venv/lib/python3.14/site-packages/langflow/langflow.db
+   ```
+
+   输出为空说明容器已经把数据存在卷或外部数据库里。
+
+2. 停止容器，让 SQLite 把待写改动落到数据库文件：
+
+   ```bash
+   docker stop -t 60 OLD_CONTAINER
+   ```
+
+   `-t 60` 给 Langflow 最多 60 秒完成关闭，超时后 Docker 会强制结束。
+
+3. 按第 1 步的路径，把配置目录（含 `secret_key`）和数据库文件复制到宿主机的备份目录：
+
+   ```bash
+   mkdir langflow-backup
+   docker cp OLD_CONTAINER:/app/data/.cache/langflow/. langflow-backup/
+   docker cp OLD_CONTAINER:/app/.venv/lib/python3.14/site-packages/langflow/langflow.db langflow-backup/
+   ```
+
+   备份含密钥，注意保密。若 Langflow 未正常关闭，数据库同目录下还会有 `langflow.db-wal` 与 `langflow.db-shm`，其中可能有尚未写入主文件的数据，一并复制。
+
+4. 把备份复制进卷，并把文件所有者设为 Langflow 用户（UID `1000`）：
+
+   ```bash
+   docker run --rm --user root \
+     -v langflow-data:/app/langflow \
+     -v "$PWD/langflow-backup:/backup:ro" \
+     langflowai/langflow:1.13.0 \
+     sh -c 'cp -R /backup/. /app/langflow/ && chown -R 1000:0 /app/langflow'
+   ```
+
+   把 `langflow-data` 换成你的卷名或绑定挂载的宿主机路径。
+
+5. 用 `LANGFLOW_CONFIG_DIR=/app/langflow` 和 `LANGFLOW_SAVE_DB_IN_CONFIG_DIR=true` 启动新容器。不要把这批数据的 `LANGFLOW_DATABASE_URL` 指向新的 PostgreSQL 数据库：该库是空的，Langflow 不会把 SQLite 数据复制进去。
+
+6. 登录确认 Flow、API key 和文件都在，然后删除旧容器：
+
+   ```bash
+   docker rm OLD_CONTAINER
+   ```
 
 如果需要升级到基于某个 Langflow 版本的自定义镜像，例如为了在 `1.8.0` 中加入 `uv`，先从官方镜像构建一个派生镜像，然后按上述相同步骤操作。在 compose 文件或 `docker run` 中设置自定义镜像，然后拉取并重启。
 
@@ -365,7 +470,7 @@ make dcdev_up
 
 ## Docker 镜像默认值
 
-自 Langflow 1.11.x 起，官方 Langflow Docker 镜像在构建镜像时即设置 `LANGFLOW_AUTO_LOGIN=false`。非 Docker 安装的 Langflow 应用默认值仍为 `true`。
+自 Langflow 1.11.x 起，官方 Langflow Docker 镜像在构建镜像时即设置 `LANGFLOW_AUTO_LOGIN=false`。DEV 与 CDK 镜像从 1.13 起也默认为 `false`。
 
 由于自动登录被禁用，除非显式设置 `LANGFLOW_AUTO_LOGIN=true`，否则必须设置 `LANGFLOW_SUPERUSER_PASSWORD`（可选设置 `LANGFLOW_SUPERUSER`）。
 

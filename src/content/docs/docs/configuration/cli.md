@@ -103,11 +103,21 @@ uv run langflow
 langflow
 ```
 
+### langflow admin
+
+在已运行的 Langflow 服务器上管理用户、团队、角色与角色分配。详见[用 API 和 CLI 管理用户与团队](https://docs.langflow.org/admin-api-cli)。
+
+```bash
+uv run langflow admin
+```
+
 ### langflow api-key
 
-创建 Langflow API key。
+为自动登录的 superuser 创建 Langflow API key。
 
-必须以 superuser 身份才能用 CLI 创建 API key。详见 [Langflow API keys](https://docs.langflow.org/api-keys-and-authentication#langflow-api-keys)。
+该命令仅在启用自动登录（`LANGFLOW_AUTO_LOGIN=true`）时有效。官方 Langflow 包和 Docker 镜像默认 `LANGFLOW_AUTO_LOGIN=false`，此默认下命令不会创建 key；要创建 key 请用 Langflow **Settings** 或 Langflow API。详见 [Langflow API keys](https://docs.langflow.org/api-keys-and-authentication#langflow-api-keys)。
+
+如果 superuser 已有一个 API key，该命令会先删除一个已有的 key，再创建新的。
 
 **uv（推荐）**
 
@@ -147,6 +157,22 @@ uv run langflow copy-db
 ```bash
 langflow copy-db
 ```
+
+### langflow observability doctor
+
+向已配置的 OTLP 端点发送探针 span、metric 和 log，并报告后端接受了什么。
+
+该命令也以 `lfx observability doctor` 提供，需要设置 `OTEL_EXPORTER_OTLP_ENDPOINT` 环境变量。
+
+```bash
+uv run langflow observability doctor
+```
+
+| 选项 | 默认值 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `--timeout` | `OTEL_EXPORTER_OTLP_TIMEOUT` 或 OpenTelemetry SDK 默认值 | 浮点 | 每次导出的超时（秒），必须大于 0。 |
+
+该命令还会打印是否启用了日志正文（`LANGFLOW_OTEL_LOG_BODIES`）和数据库 span（`LANGFLOW_OTEL_DB_SPANS`）。在后端搜索名为 `lfx.observability.doctor` 的条目。详见 [OpenTelemetry](https://docs.langflow.org/observability-opentelemetry#verify-your-configuration)。
 
 ### langflow migration
 
@@ -219,6 +245,7 @@ langflow run [OPTIONS]
 | `--cache` | `async` | 字符串 | 使用的[缓存存储](https://docs.langflow.org/memory)类型，可为 `async`、`redis`、`memory` 或 `disk`。 |
 | `--components-path` | 未设置 | 字符串 | 自定义组件所在目录的路径。 |
 | `--dev` | `--no-dev`（false） | 布尔 | 是否以开发模式运行（可能包含 bug）。 |
+| `--deployment-profile` | `dev` | 字符串 | 部署配置：`dev` 或 `prod`。`prod` 会在启动前运行[生产环境预检](https://docs.langflow.org/deployment-prod-best-practices#production-preflight)，缺少必需服务时中止启动。 |
 | `--env-file` | 未设置 | 字符串 | 存放 Langflow 环境变量的 `.env` 文件路径。参见[用指定的 .env 文件启动 Langflow](#用指定的-env-文件启动-langflow)。 |
 | `--frontend-path` | 未设置 | 字符串 | 包含构建产物的前端目录路径。仅在[向 Langflow 代码库贡献](https://docs.langflow.org/contributing-how-to-contribute)或开发包含自定义前端代码的 Langflow 镜像时使用。 |
 | `--health-check-max-retries` | `5` | 整数 | Langflow 服务器健康检查的最大重试次数。 |
@@ -268,6 +295,54 @@ uv run langflow run --backend-only
 ```bash
 langflow run --backend-only
 ```
+
+### langflow secrets audit
+
+读取用 `LANGFLOW_SECRET_KEY` 加密的值，不改动它们。
+
+1. 停止 Langflow。
+2. 用环境变量设置当前根密钥与同步数据库 URL，选项里写的是变量名。
+3. 运行审计：
+
+   ```bash
+   langflow secrets audit --key-env CURRENT_ROOT --database-url-env ROTATION_DATABASE_URL
+   ```
+
+4. 查看报告。报告列出失败项与遗留明文所在的表、列和行 ID，但不包含密钥值。退出状态非零表示有值无法解密。
+
+| 选项 | 默认值 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `--key-env` | `LANGFLOW_SECRET_KEY` | 字符串 | 存放当前根密钥的环境变量名。 |
+| `--database-url-env` | `LANGFLOW_MIGRATION_TARGET_URL` | 字符串 | 存放同步 SQLite 或 PostgreSQL URL 的环境变量名。 |
+
+### langflow secrets rotate
+
+把用 `LANGFLOW_SECRET_KEY` 加密的值重新包裹到新根密钥下。失败时会回滚数据库。
+
+1. 停止所有使用该数据库的 web 进程、后台 worker 与触发器监听器。
+2. 应用当前数据库模式迁移，包括 `secret_rotation`。
+3. 创建可恢复的数据库备份，并记录其 SHA-256 摘要。用独立的环境变量分别保存旧根密钥、新根密钥和同步数据库 URL。
+4. 运行轮换：
+
+   ```bash
+   langflow secrets rotate \
+     --database-url-env ROTATION_DATABASE_URL \
+     --old-key-env OLD_ROOT --new-key-env NEW_ROOT \
+     --writers-stopped \
+     --backup-file /protected/backups/langflow.dump \
+     --backup-sha256 "$VERIFIED_BACKUP_SHA256"
+   ```
+
+5. 在部署中设置新根密钥，重启所有进程，然后运行 [langflow secrets audit](#langflow-secrets-audit)。本地 HS256 会话需要重新登录。若激活失败，保持进程停止，用旧根密钥恢复已验证的备份。
+
+| 选项 | 默认值 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `--old-key-env` | 必填 | 字符串 | 存放当前根密钥的环境变量名。 |
+| `--new-key-env` | 必填 | 字符串 | 存放替换用根密钥的环境变量名。 |
+| `--backup-file` | 必填 | 字符串 | 非空数据库备份的路径，拒绝正在使用的 SQLite 文件。 |
+| `--backup-sha256` | 必填 | 字符串 | 备份的 SHA-256 摘要，文件必须匹配。 |
+| `--writers-stopped` | `--no-writers-stopped`（false） | 布尔 | 确认所有 web 进程、worker 和监听器都已停止，必填。 |
+| `--database-url-env` | `LANGFLOW_MIGRATION_TARGET_URL` | 字符串 | 存放同步 SQLite 或 PostgreSQL URL 的环境变量名。 |
 
 ### langflow superuser
 

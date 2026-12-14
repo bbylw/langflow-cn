@@ -126,6 +126,8 @@ Langflow 可以从运行环境中读取自定义全局变量。Langflow 如何�
 
 从环境读取的全局变量会被指定为 **Credential** 类型，其值在可视化编辑器中遮蔽显示。不过，Langflow 对存入数据库的*所有*全局变量都会自动加密。
 
+使用默认的数据库变量存储（`LANGFLOW_VARIABLE_STORE=db`）且 `LANGFLOW_STORE_ENVIRONMENT_VARIABLES=True` 时，服务器启动会为已有用户（包括 SSO 用户）导入已配置的环境变量。导入失败只记日志，不阻塞启动。环境管理的凭据会跟随环境变量值的变化；某个用户失败不影响其他用户。你自己保存值、重命名变量或改变类型后，该变量就变成用户所有；只改 **Apply to fields** 仍保持环境管理。
+
 ## 把全局变量存入 Kubernetes Secret
 
 默认情况下，Langflow 把全局变量加密后存放在自己的 `langflow.db` 数据库中。在 Kubernetes 中运行 Langflow 时，可以改为把全局变量存入 [Kubernetes Secret](https://kubernetes.io/docs/concepts/configuration/secret/)，让敏感凭据完全不进入 Langflow 数据库。
@@ -242,6 +244,15 @@ WATSONX_API_KEY=your_api_key
 ```
 
 运行 Flow 时，如果不存在名为 `WATSONX_API_KEY` 的全局变量，Langflow 会查找名为 `WATSONX_API_KEY` 的环境变量。本例中，Langflow 使用 `.env` 中的 `WATSONX_API_KEY` 值来运行 Flow。
+
+## 请求级变量与连接凭据
+
+无头运行时还有两条不经过 Langflow 数据库的通道，详见 [Resolve connections in headless LFX](https://docs.langflow.org/lfx-connections)。
+
+- `LANGFLOW_REQUEST_VARIABLES`：保存当前请求的变量，值是 JSON 编码的字符串；解码后不是对象时只记日志并忽略。`lfx serve` 会用请求体的 `global_vars` 填充同一作用域。请求级值优先于环境变量，因此调用方随请求发来的凭据总能覆盖 worker 环境里的同名变量。
+- `LF_CONNECTION__<PROVIDER>__<NAME>`：存放连接凭据的保留变量族，每个 Flow 里的连接引用对应一个键。例如句柄 `google/work` 从 `LF_CONNECTION__GOOGLE__WORK` 解析。值可以是短期访问令牌或凭据 JSON 对象；长期密钥（如 `refresh_token`）会被拒绝。
+
+`LANGFLOW_FALLBACK_TO_ENV_VAR` 与 `lfx serve` 的 `--no-env-fallback` 是两个不同的开关：前者决定*全局变量*是否回退到同名环境变量，后者彻底把环境从请求级解析中移除，让被服务的 Flow 只能使用调用方提供的凭据。
 
 ## 下一步
 

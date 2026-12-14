@@ -15,6 +15,10 @@ Langflow 默认使用 [SQLite](https://www.sqlite.org/docs.html) 数据库，也
 `sqlite:///./langflow.db` 这类相对路径是相对于启动 Langflow 时所在目录解析的：从不同目录启动，就会指向不同的数据库文件（Flow 可能看起来「消失」了）；相对路径中如果包含尚不存在的子目录，启动时会直接失败，因为 SQLite 不会创建中间目录。
 :::
 
+:::note
+设置 `LANGFLOW_DATABASE_URL` 不会让 PostgreSQL 同时成为知识库或记忆库的向量库；向量库另由 [DB Providers](https://docs.langflow.org/knowledge#configure-vector-database-providers) 配置。
+:::
+
 这种配置下，Langflow 的全部结构化应用数据——包括 Flow、消息历史和日志——改由 PostgreSQL 管理。PostgreSQL 对并发用户的支持更稳健，数据完整性特性更完善，扩展性更好，因此更适合生产环境。以 PostgreSQL 作为数据库，Langflow 能更高效地支撑多用户和更大的负载。
 
 ## 前置条件
@@ -189,6 +193,7 @@ Docker Compose 会为 `docker-compose.yml` 中定义的所有服务创建一个�
 
 ## 另见
 
+- [数据库迁移](https://docs.langflow.org/database-migrations)
 - [Langflow 企业级数据库管理员指南](https://docs.langflow.org/enterprise-database-guide)
 - [内存管理选项](https://docs.langflow.org/memory)
 - [日志](https://docs.langflow.org/logging)

@@ -31,7 +31,11 @@ Flow 描述一个应用过程：接收输入、处理输入、返回输出。它
 Projects 是启动后的落地页，用来组织 Flow 与项目的 MCP 服务器。project 是归类相关 Flow 的文件夹，默认是 Starter Project。
 
 - **编辑详情**：More → Edit details，改名称与描述后保存。
-- **版本快照**：在编辑器侧栏的 Version History 里 Save 当前状态、查看只读版本、Restore 回滚。自动保存只保持草稿最新，不会新增版本条目；已保存的版本才是明确的回滚点。
+- **版本快照**：在编辑器侧栏的 Version History 里 Save 当前状态、查看只读版本、Restore 回滚。自动保存只保持草稿最新，不会新增版本条目；已保存的版本才是明确的回滚点。保存过的版本还可以 **Export** 或 **Delete**。恢复版本时若开启 **Save current draft before restoring**，Langflow 会先备份当前工作；预览版本期间会自动暂停自动保存。
+
+### 多端同时编辑
+
+从 Langflow 1.13 起，保存流程图时会校验编辑器最初加载的版本。如果同一条 Flow 已经被另一个标签页、同账号的另一个会话或 API 客户端保存过，Langflow 会拒绝本次保存，并保留两个版本。你可以在审核面板中查看变更，选择 **Update Current Flow**、**Duplicate Flow** 或 **Load Latest**。详见 [Concurrent editing](https://docs.langflow.org/concurrent-editing)。
 - **锁定**：Edit details 里开启 Lock Flow 可防止修改。
 - **移动**：把 Flow 从列表拖到目标 project 名上。
 - **删除**：More → Delete。

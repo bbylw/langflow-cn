@@ -12,6 +12,7 @@ sidebar:
 - 已安装并启动 Langflow。
 - 生成 Langflow API key。
 - 拿到 OpenAI API key。
+- 安装 [Langflow JavaScript 客户端](https://docs.langflow.org/typescript-client)。
 - 理解向量检索、向量数据库与 RAG 的基本概念。
 
 ## 创建 Vector RAG Flow
@@ -21,7 +22,7 @@ sidebar:
 - **Load Data Flow**：读取本地文件、切分成块、对块做嵌入并索引进向量数据库。只在需要加载新数据时运行。
 - **Retriever Flow**：接收聊天输入、做嵌入、检索相似的历史块，再用 LLM 生成回答。
 
-把你的 OpenAI API key 填进两个 **OpenAI Embeddings** 组件。（可选）把默认的 Astra DB 向量库换成 Chroma DB 或其它。
+把你的 OpenAI API key 填进两个 **OpenAI Embeddings** 组件，并为两个向量库组件填入数据库凭据与同一个 collection。默认用 Astra DB；也可以换成其它受支持的向量库，但读写要用同一个库。旧截图里的 Chroma 组件已在 Langflow 1.13 停用。
 
 两条子流程大致包含的组件：
 

@@ -37,7 +37,7 @@ Langflow 桌面版是最简单的入门方式。全部依赖内置，无需管�
 
 ### 本地安装（推荐）
 
-需要 Python 3.10–3.14 与 [uv](https://docs.astral.sh/uv/getting-started/installation/)（推荐的包管理器）。
+需要 Python 3.11–3.14 与 [uv](https://docs.astral.sh/uv/getting-started/installation/)（推荐的包管理器）。
 
 #### 安装
 
@@ -49,6 +49,8 @@ uv pip install langflow -U
 这会安装最新版 Langflow。更多信息见[安装并运行 Langflow OSS Python 包](https://docs.langflow.org/get-started-installation#install-and-run-the-langflow-oss-python-package)。
 
 #### 运行
+
+官方发行包与打了标签的源码包默认关闭自动登录。启动 Langflow 前先设置 `LANGFLOW_SUPERUSER_PASSWORD`，然后用用户名 `langflow`（或你配置的 `LANGFLOW_SUPERUSER`）登录。开发分支仍默认启用自动登录。详见[认证配置](https://docs.langflow.org/api-keys-and-authentication#start-a-langflow-server-with-authentication-enabled)。
 
 启动 Langflow：
 ```shell
@@ -71,12 +73,15 @@ make run_cli
 
 ### Docker
 
-以默认配置启动 Langflow 容器：
+启动容器前先设置并导出强密码（Bash）：
 ```shell
-docker run -p 7860:7860 langflowai/langflow:latest
+read -rsp "Langflow administrator password: " LANGFLOW_SUPERUSER_PASSWORD; echo
+export LANGFLOW_SUPERUSER_PASSWORD
+docker run -p 7860:7860 -e LANGFLOW_SUPERUSER_PASSWORD langflowai/langflow:latest
 ```
 
-Langflow 运行在 http://localhost:7860/。
+Langflow 运行在 http://localhost:7860/。用用户名 `langflow` 和你输入的密码登录。官方 Docker 镜像默认要求登录。
+如果你原来用自动登录，切换默认值前先按[升级说明](https://docs.langflow.org/api-keys-and-authentication#upgrade-from-auto-login)处理。
 配置选项见 [Docker 部署指南](https://docs.langflow.org/deployment-docker)。
 
 ## 🛡️ 安全

@@ -23,7 +23,7 @@ Langflow MCP 服务器支持 **streamable HTTP** 传输，并以 **Server-Sent E
 
 创建 Langflow project 时，Langflow 会自动把该 project 加入 MCP 服务器配置，使其中的 Flow 可作为 MCP 工具使用。
 
-如果 Langflow 服务器启用了认证（`AUTO_LOGIN=false`），project 的 MCP 服务器会自动配置 API key 认证，并生成一个专用于访问该 project Flow 的新 API key。详见 [MCP 服务器认证](#mcp-服务器认证)。
+自 Langflow 1.13.2 起，新建 project 默认使用 API key 认证，即使服务器设置了 `LANGFLOW_AUTO_LOGIN=true`。登录 Langflow UI 的自动登录不会认证外部 MCP 客户端，请使用生成的完整配置，并带上属于 project 所有者的 API key。升级后，原来不带凭据连接 MCP 客户端的，需要按[认证](#mcp-服务器认证)更新配置。
 
 ### 关闭新项目的自动 MCP 服务器配置
 
@@ -198,7 +198,7 @@ JSON 方式可把 Langflow MCP 服务器接入任何本地或远程 MCP 客户�
 
 每个 Langflow project 都有独立的 MCP 服务器和独立的认证设置。
 
-新建 project 时，Langflow 会按 Langflow 服务器的认证设置自动配置该 project 的 MCP 服务器：启用认证（`AUTO_LOGIN=false`）时自动采用 API key 认证，并生成一个用于访问该 project Flow 的新 API key。
+自 Langflow 1.13.2 起，新建 project 默认采用 API key 认证，即使 `LANGFLOW_AUTO_LOGIN=true`。启动时，认证设置为空或未设置的老 project 也会收到同样的默认值；当 `LANGFLOW_AUTO_LOGIN=false` 时，显式设为 **None** 的 project 也会改为 API key 认证。升级后，请在 project 的 **MCP Server** 标签页复制更新后的 **JSON** 片段，更新每个外部客户端。只有 `LANGFLOW_AUTO_LOGIN` 与 `LANGFLOW_SKIP_AUTH_AUTO_LOGIN` 都为 `true`、且 project 所有者等于 `LANGFLOW_SUPERUSER` 时，超级管理员才保留免认证默认值。
 
 配置入口：Langflow 的 **Projects** 页面 → **MCP Server** 标签页 → **Edit Auth**，可选认证方式：
 
@@ -277,7 +277,7 @@ OAuth 集成让 Langflow MCP 服务器能通过任何符合 OAuth 2.0 的服务�
 ### 无认证
 
 :::caution
-不配置认证时，MCP 服务器成为任何人都能无需凭据访问的公开端点。仅当 Langflow 运行在可信环境中才使用此选项。
+不配置认证时，MCP 服务器成为任何人都能无需凭据访问的公开端点。当 `LANGFLOW_AUTO_LOGIN=false` 时，启动会把该设置改为 API key 认证。仅当 Langflow 运行在可信环境中才使用此选项。
 :::
 
 ## 外部部署 MCP 服务器
@@ -351,7 +351,7 @@ MCP Inspector 要求电脑上安装任意 LTS 版本的 Node.js。
 | `LANGFLOW_MCP_SERVER_ENABLE_PROGRESS_NOTIFICATIONS` | Boolean | `False` | `true` 时 Langflow MCP 服务器发送进度通知。 |
 | `LANGFLOW_SKIP_MCP_AUTO_INIT` | Boolean | `False` | `true` 时启动阶段跳过后台 MCP 服务器自动初始化。适用于离线、防火墙内或 CI 主机，避免启动时等待出站 MCP 连接。 |
 | `LANGFLOW_MCP_COMPOSER_ENABLED` | Boolean | `True` | 是否启动 MCP Composer 服务。 |
-| `LANGFLOW_MCP_SERVER_TIMEOUT` | Integer | `20` | MCP 连接建立与工具执行的超时（秒）。见[配置工具执行超时](#配置工具执行超时)。 |
+| `LANGFLOW_MCP_SERVER_TIMEOUT` | Integer | `60` | MCP 连接建立与工具执行的超时（秒）。见[配置工具执行超时](#配置工具执行超时)。 |
 | `LANGFLOW_MCP_TOOL_EXECUTION_TIMEOUT` | Integer | `180` | MCP 工具调用的全局超时（秒）。见[配置工具执行超时](#配置工具执行超时)。 |
 | `LANGFLOW_MCP_MAX_SESSIONS_PER_SERVER` | Integer | `10` | 每个唯一服务器保留的最大 MCP session 数。 |
 | `LANGFLOW_ADD_PROJECTS_TO_MCP_SERVERS` | Boolean | `True` | 是否自动把新建 project 加入用户的 MCP 服务器配置。`false` 时需手动添加到 MCP 服务器。 |
