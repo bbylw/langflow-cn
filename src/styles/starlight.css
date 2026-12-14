@@ -104,13 +104,25 @@ nav.sidebar summary {
   max-width: 760px;
   line-height: 1.75;
 }
+/* Docs landing (splash layout): use the full frame for its card grid */
+[data-has-hero] .sl-markdown-content {
+  max-width: 1120px;
+}
+@media (min-width: 64rem) {
+  [data-has-hero] .card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .sl-markdown-content > :is(p, ul, ol, blockquote, .starlight-aside, table, details) {
   margin-block: 1.15em;
 }
-.sl-markdown-content :is(h2) {
+/* Starlight wraps headings for anchor links; the h2 itself is inline,
+   so the section rule and spacing belong on the wrapper. */
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
   margin-top: 2.4em;
   padding-top: 1.1em;
   border-top: 1px solid var(--sl-color-hairline-light);
+  text-wrap: balance;
 }
 .sl-markdown-content :is(h3) {
   margin-top: 1.8em;

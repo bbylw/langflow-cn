@@ -15,9 +15,6 @@ export default defineConfig({
   scopedStyleStrategy: "where",
   prefetch: { defaultStrategy: "viewport" },
   // /docs goes straight into the first doc page - no separate docs landing.
-  redirects: {
-    "/docs": "/docs/get-started/about",
-  },
   markdown: {
     shikiConfig: {
       themes: { light: "github-light", dark: "github-dark" },

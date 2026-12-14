@@ -1,0 +1,94 @@
+---
+title: Langflow 中文文档
+description: Langflow 中文文档入口：安装、快速上手、核心概念、智能体、MCP 与部署。
+template: splash
+hero:
+  title: Langflow 中文文档
+  tagline: 从安装到部署，用中文读懂可视化 AI 工作流与智能体编排。
+  actions:
+    - text: 快速上手
+      link: /docs/get-started/quickstart
+      icon: rocket
+      variant: primary
+    - text: 安装指南
+      link: /docs/get-started/installation
+      icon: download
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## 从这里开始
+
+<CardGrid>
+  <LinkCard
+    title="关于 Langflow"
+    description="它是什么、能做什么，以及核心概念一览。"
+    href="/docs/get-started/about"
+  />
+  <LinkCard
+    title="安装"
+    description="桌面版、Python 包与 Docker 三种安装方式。"
+    href="/docs/get-started/installation"
+  />
+  <LinkCard
+    title="快速上手"
+    description="跑通第一个模板 Flow，并从外部应用调用它。"
+    href="/docs/get-started/quickstart"
+  />
+</CardGrid>
+
+## 核心概念
+
+<CardGrid>
+  <LinkCard
+    title="可视化编辑器"
+    description="画布、组件、端口与连线的使用方式。"
+    href="/docs/concepts/editor"
+  />
+  <LinkCard
+    title="构建 Flows"
+    description="从空白画布搭出一条可运行的流程。"
+    href="/docs/concepts/flows"
+  />
+  <LinkCard
+    title="Playground"
+    description="单步运行组件，查看输入输出与工具调用。"
+    href="/docs/concepts/playground"
+  />
+  <LinkCard
+    title="数据类型"
+    description="端口颜色与各类型数据的含义。"
+    href="/docs/concepts/data-types"
+  />
+  <LinkCard
+    title="发布与集成"
+    description="把 Flow 变成 API、MCP 工具或站点嵌入。"
+    href="/docs/concepts/publish"
+  />
+  <LinkCard
+    title="文件管理"
+    description="上传、引用与管理流程中的文件。"
+    href="/docs/concepts/file-management"
+  />
+</CardGrid>
+
+## 智能体、MCP 与部署
+
+<CardGrid>
+  <LinkCard
+    title="使用 Langflow Agent"
+    description="用 Agent 组件编排工具与多轮推理。"
+    href="/docs/agents/agents"
+  />
+  <LinkCard
+    title="MCP 服务器"
+    description="把每条 Flow 暴露为 MCP 工具。"
+    href="/docs/mcp/mcp-server"
+  />
+  <LinkCard
+    title="部署概览"
+    description="本地、容器与生产环境的部署选择。"
+    href="/docs/deployment/overview"
+  />
+</CardGrid>
