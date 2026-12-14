@@ -129,6 +129,10 @@ section[id], [id="features"], [id="editor"], [id="agents"], [id="install"] {
   contain-intrinsic-size: auto 800px;
 }
 
+/* Decorative glow orbs are wider than the viewport; clip them so the page
+   never scrolls sideways on phones. */
+.hero-grid { overflow-x: clip; }
+
 /* Fixed grain overlay - never on scrolling containers (skill 6.E) */
 .grain {
   position: fixed;
@@ -151,15 +155,20 @@ section[id], [id="features"], [id="editor"], [id="agents"], [id="install"] {
 @media (min-width: 768px) { .wrap { padding-inline: 1.5rem; } }
 @media (min-width: 1024px) { .wrap { padding-inline: 2rem; } }
 
-.section { padding-block: 5rem; }
-@media (min-width: 768px) { .section { padding-block: 6.5rem; } }
+.section { padding-block: 4.5rem; }
+@media (min-width: 768px) { .section { padding-block: 6rem; } }
 
-/* Prevent wide code/inline content from stretching grid children into a
-   horizontal-scroll layout on small screens. */
+/* Prevent wide inline code from stretching grid children into a
+   horizontal-scroll layout on small screens. Code panels scroll instead
+   of breaking mid-word. */
 @media (max-width: 767px) {
   .grid > * { min-width: 0; }
-  .prose-docs :not(pre) > code, .code { overflow-wrap: anywhere; }
+  .prose-docs :not(pre) > code { overflow-wrap: anywhere; }
 }
+
+/* Even line lengths in large CJK headings; avoids splitting a word. */
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 
 /* Buttons - one shape rule: pill for interactive, 16 for cards */
 .btn {
@@ -261,6 +270,9 @@ section[id], [id="features"], [id="editor"], [id="agents"], [id="install"] {
   color: var(--color-ink);
   overflow-x: auto;
   max-width: 100%;
+}
+@media (max-width: 640px) {
+  .code { font-size: 0.7rem; }
 }
 .code .cmt { color: var(--color-faint); }
 .code .ok  { color: var(--color-accent); }
@@ -430,6 +442,12 @@ html[data-theme="dark"] .prose-docs pre.astro-code span { color: var(--shiki-dar
   transform: translateY(-3px);
   border-color: var(--color-hair-strong);
   box-shadow: 0 24px 48px -28px color-mix(in srgb, var(--color-ink) 32%, transparent);
+}
+
+/* Current page in the marketing header */
+.nav-link[aria-current="page"] {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
 }
 
 /* Hero backdrop - faint blueprint grid + single accent orb */

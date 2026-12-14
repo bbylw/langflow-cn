@@ -41,7 +41,9 @@ h1 a, h2 a, h3 a, h4 a, h5 a, h6 a,
 .sl-markdown-content :is(h1, h2, h3, h4) {
   letter-spacing: -0.02em;
   font-weight: 700;
+  text-wrap: balance;
 }
+.sl-markdown-content p { text-wrap: pretty; }
 
 /* Hero title on the docs landing */
 .hero h1 {
@@ -78,6 +80,19 @@ nav.sidebar summary {
   border-radius: var(--sl-border-radius);
   border-width: 1px 1px 1px 4px;
   padding: 1rem 1.15rem;
+}
+/* Note/tip default to purple; use the site accent instead. */
+.starlight-aside--tip,
+.starlight-aside--note {
+  --sl-color-asides-border: color-mix(in srgb, var(--sl-color-accent) 50%, transparent);
+  --sl-color-asides-text-accent: var(--sl-color-accent-high);
+  background-color: color-mix(in srgb, var(--sl-color-accent) 7%, var(--sl-color-bg));
+}
+
+/* Prev/next cards: keep long Chinese titles on one line */
+.pagination-links .link-title {
+  font-size: 1.05rem;
+  line-height: 1.4;
 }
 .starlight-aside__title {
   font-family: var(--sl-font-headings);

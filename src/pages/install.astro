@@ -60,7 +60,7 @@ import Footer from '../components/Footer.astro';
           <div>uv venv langflow-env</div>
           <div class="cmt"># 安装并启动</div>
           <div>uv pip install langflow -U</div>
-          <div>&nbsp;</div>
+          <div class="h-3" aria-hidden="true"></div>
           <div class="cmt"># 在 .env 中设置 LANGFLOW_SUPERUSER_PASSWORD=你的强密码</div>
           <div>uv run langflow run --env-file .env</div>
           <div class="ok mt-3">→ http://127.0.0.1:7860</div>
@@ -75,12 +75,11 @@ import Footer from '../components/Footer.astro';
           </div>
           <button type="button" class="copy-btn" data-copy="install-docker" aria-label="复制 Docker 命令"><i aria-hidden="true" class="ph ph-copy text-[12px]"></i><span data-copy-label>复制</span></button>
         </div>
-        <p class="mt-4 text-[14px] leading-relaxed text-muted">适合隔离运行与团队共享。官方镜像默认要求登录，启动前设置强密码。</p>
+        <p class="mt-4 text-[14px] leading-relaxed text-muted">适合隔离运行与团队共享。官方镜像默认要求登录，启动前在 .env 中设置强密码。</p>
         <div class="code mt-5" id="install-docker">
           <div>docker run -p 7860:7860 \</div>
-          <div>&nbsp;&nbsp;-e LANGFLOW_AUTO_LOGIN=false \</div>
-          <div>&nbsp;&nbsp;-e LANGFLOW_SUPERUSER_PASSWORD=<span class="k">你的强密码</span> \</div>
-          <div>&nbsp;&nbsp;langflowai/langflow:latest</div>
+          <div class="pl-[2ch]">--env-file .env \</div>
+          <div class="pl-[2ch]">langflowai/langflow:latest</div>
         </div>
       </div>
     </div>

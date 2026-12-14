@@ -11,7 +11,10 @@ export function initCopyButtons(root = document) {
       const id = btn.getAttribute("data-copy");
       const target = id ? document.getElementById(id) : null;
       if (!target) return;
-      const text = target.innerText.replace(/\n{3,}/g, "\n\n").trim();
+      const text = target.innerText
+        .replace(/\r\n?/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
       let ok = false;
       try {
         await navigator.clipboard.writeText(text);
