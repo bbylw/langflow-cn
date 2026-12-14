@@ -11,7 +11,7 @@ sidebar:
 
 - 已安装并启动 Langflow。
 - 准备好 OpenAI API key。
-- 创建你自己的 Langflow API key：在用户设置的 Langflow API Keys 里新建、命名、复制并妥善保管。
+- 创建你自己的 Langflow API key：点用户图标 → **Settings** → **Langflow API Keys** → **Add New**，命名后点 **Create API Key**，复制并妥善保管。
 - 在命令行示例前，把凭据设为环境变量 `LANGFLOW_API_KEY`。请求里可以用 `x-api-key` header 传入。
 
 ## 运行 Simple Agent 模板

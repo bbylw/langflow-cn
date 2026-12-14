@@ -118,7 +118,9 @@ uv pip install langflow --force-reinstall  # 连同依赖强制重装
 从自动登录的安装升级时，还要先把现有账户准备好密码登录。`LANGFLOW_SUPERUSER_PASSWORD` 不会替换该账户已生成的密码。具体见[从自动登录升级](https://docs.langflow.org/api-keys-and-authentication#upgrade-from-auto-login)。
 :::
 
-回滚旧版本前，先停止 Langflow，并恢复用目标版本备份的数据库与应用文件。仅降级安装包不会撤销数据库迁移。
+从 1.12 起，`langflow`、`langflow-base`、`lfx` 三个核心包使用同一版本号。降级时要把三者一起固定，只固定 `langflow` 可能装上更新的后端或执行引擎。需要完整 provider 集合时，在新环境安装 `langflow[bundles]`；PostgreSQL 场景用 `langflow[bundles,postgresql]`，并用 `uv pip check` 检查依赖。
+
+回滚旧版本前，先停止 Langflow，并恢复用目标版本备份的数据库与应用文件。仅降级安装包不会撤销数据库迁移。旧版提供 `langflow check-integrity` 时，用该版本运行一次，再开放访问。
 
 ## 下一步
 

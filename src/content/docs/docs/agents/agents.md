@@ -38,11 +38,11 @@ Agent 把 LLM 当作推理引擎：处理输入，决定采取哪些动作来回
 
 此时一条基础的 LLM 聊天 Flow 已经可以在 **Playground** 里测试了。但它只会跟 LLM 干聊——要让它真正 agentic，还得加些工具，见后续步骤。
 
-6. 向 Flow 添加 **Web Search**、**URL** 和 **Calculator** 组件。
-7. 为这三个组件启用 **Tool Mode**（工具模式），并把工具连到 agent：
+6. **Agent** 组件自带 **Calculator** 工具，默认启用。打开 **Agent** 的参数即可开关它。
+7. 向 Flow 添加 **Web Search** 和 **URL** 组件，并为它们启用 **Tool Mode**（工具模式）：
 
    1. 点开 **Web Search** 组件的[头部菜单](/docs/concepts/components/)，启用 **Tool Mode**。
-   2. 对 **URL** 和 **Calculator** 重复同样操作。
+   2. 对 **URL** 重复同样操作。
    3. 把每个工具组件的 **Toolset** 端口连到 **Agent** 组件的 **Tools** 端口。
 
    **Tool Mode** 通过改造组件的输入把它变成工具：启用后，组件可以接受 **Agent** 的调用请求，把自身的动作作为工具供 agent 使用。此时组件会出现 **Toolset** 端口，连到 **Agent** 的 **Tools** 端口即可授权使用。详见[为 Agent 配置工具](/docs/agents/agent-tools/)。
@@ -127,6 +127,7 @@ Langflow agent 自带聊天记忆，默认开启：agent 可以检索并引用�
 
 **Agent** 组件的可用参数会随所选 provider 与模型变化，包括对额外模式、参数或功能的支持，比如聊天记忆和 temperature。例如：
 
+- **Calculator**（`add_calculator_tool`）：开启（`true`）后，为 agent 添加一个算术计算工具，默认开启。
 - **Current Date**（`add_current_date_tool`）：开启（`true`）后，为 agent 添加一个获取当前日期的工具。
 - **Handle Parse Errors**（`handle_parsing_errors`）：开启（`true`）后，允许 agent 在解析用户输入时自行修复笔误等错误。
 - **Verbose**（`verbose`）：开启（`true`）后，记录详细的日志输出，便于调试与分析。
