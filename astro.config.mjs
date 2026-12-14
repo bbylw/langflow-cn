@@ -9,6 +9,10 @@ export default defineConfig({
   site: "https://langflow.ndjp.net",
   trailingSlash: "never",
   compressHTML: true,
+  // Starlight 0.43 respects Astro's scopedStyleStrategy and defaults to
+  // "attribute". Keep "where" so the custom CSS in src/styles keeps its
+  // previous specificity over Starlight's scoped component styles.
+  scopedStyleStrategy: "where",
   prefetch: { defaultStrategy: "viewport" },
   // /docs goes straight into the first doc page - no separate docs landing.
   redirects: {
