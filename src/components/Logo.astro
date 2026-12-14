@@ -1,0 +1,35 @@
+---
+interface Props {
+  slug: string;
+  name: string;
+  size?: number;
+  decorative?: boolean;
+}
+
+const { slug, name, size = 26, decorative = false } = Astro.props;
+
+// Brand marks are self-hosted (Simple Icons, CC0) so the marquee never
+// depends on a remote CDN and renders on first paint.
+const files = import.meta.glob("../assets/logos/*.svg", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+}) as Record<string, string>;
+
+const raw = files[`../assets/logos/${slug}.svg`];
+const label = decorative
+  ? 'aria-hidden="true"'
+  : `role="img" aria-label="${name}"`;
+
+const svg = raw
+  ? raw
+      .replace(/<title>.*?<\/title>/g, "")
+      .replace('role="img"', "")
+      .replace(
+        "<svg ",
+        `<svg width="${size}" height="${size}" fill="currentColor" class="logo-mark" ${label} `,
+      )
+  : "";
+---
+
+<Fragment set:html={svg} />

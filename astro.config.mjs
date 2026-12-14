@@ -18,9 +18,6 @@ export default defineConfig({
   redirects: {
     "/docs": "/docs/get-started/about",
   },
-  image: {
-    remotePatterns: [{ protocol: "https", hostname: "cdn.simpleicons.org" }],
-  },
   markdown: {
     shikiConfig: {
       themes: { light: "github-light", dark: "github-dark" },
@@ -34,6 +31,8 @@ export default defineConfig({
     starlight({
       title: "Langflow",
       description: "Langflow 中文文档：安装、快速上手与核心概念。",
+      // The marketing 404 lives in src/pages/404.astro.
+      disable404Route: true,
       logo: {
         src: "./src/assets/docs-logo.svg",
         alt: "Langflow",
@@ -41,10 +40,11 @@ export default defineConfig({
       },
       defaultLocale: "root",
       locales: { root: { label: "中文", lang: "zh-CN" } },
-      // lastUpdated is disabled: this project has no .git repository, so
-      // Starlight's per-page `git log` spawn (visible console flashes on
-      // Windows when the dev server runs detached) cannot produce real dates.
-      lastUpdated: false,
+      // Show the last commit date from this repository on each page.
+      lastUpdated: true,
+      editLink: {
+        baseUrl: "https://github.com/bbylw/langflow-cn/edit/main/",
+      },
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       social: [
         {
@@ -72,6 +72,35 @@ export default defineConfig({
         {
           tag: "link",
           attrs: { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        },
+        {
+          tag: "meta",
+          attrs: {
+            property: "og:image",
+            content: "https://langflow.ndjp.net/og.png",
+          },
+        },
+        {
+          tag: "meta",
+          attrs: { property: "og:image:width", content: "1200" },
+        },
+        {
+          tag: "meta",
+          attrs: { property: "og:image:height", content: "630" },
+        },
+        {
+          tag: "meta",
+          attrs: {
+            property: "og:image:alt",
+            content: "Langflow 可视化 AI 工作流编排",
+          },
+        },
+        {
+          tag: "meta",
+          attrs: {
+            name: "twitter:image",
+            content: "https://langflow.ndjp.net/og.png",
+          },
         },
       ],
       customCss: ["./src/styles/starlight.css"],

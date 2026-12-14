@@ -8,6 +8,9 @@ const links = [
   { href: "/install", label: "安装" },
   { href: "/components", label: "组件" },
 ];
+const path = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === "/docs" ? path.startsWith("/docs") : path === href;
 ---
 
 <div id="header-sentinel" class="h-px w-full" aria-hidden="true"></div>
@@ -21,7 +24,7 @@ const links = [
 
     <nav class="hidden lg:flex items-center gap-0.5 text-[13.5px] font-medium text-muted" aria-label="主导航">
       {links.map((l) => (
-        <a href={l.href} class="rounded-full px-3 py-2 transition-colors hover:text-ink">{l.label}</a>
+        <a href={l.href} class="rounded-full px-3 py-2 transition-colors hover:text-ink" aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</a>
       ))}
     </nav>
 
@@ -55,7 +58,7 @@ const links = [
   <div id="mobile-nav" class="hidden lg:hidden border-t border-hair">
     <nav class="wrap grid gap-1 py-4 text-[15px] font-medium">
       {links.map((l) => (
-        <a href={l.href} class="rounded-[10px] px-3 py-2.5 text-ink transition-colors hover:bg-surface-2">{l.label}</a>
+        <a href={l.href} class="rounded-[10px] px-3 py-2.5 text-ink transition-colors hover:bg-surface-2" aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</a>
       ))}
       <a href="https://docs.langflow.org" target="_blank" rel="noreferrer" class="rounded-[10px] px-3 py-2.5 text-accent transition-colors hover:bg-surface-2">官方文档</a>
       <a href="/install" class="btn btn-primary mt-2 justify-center">立即开始<i aria-hidden="true" class="ph ph-arrow-right text-[15px]"></i></a>

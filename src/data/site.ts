@@ -13,8 +13,7 @@ export interface Port {
   desc?: string;
 }
 
-// Slugs verified against cdn.simpleicons.org. Monochrome mid-gray (#85868D)
-// reads on both light and dark canvases.
+// Slugs match the self-hosted Simple Icons files in src/assets/logos.
 export const integrations: Integration[] = [
   { slug: "anthropic", name: "Anthropic" },
   { slug: "googlegemini", name: "Google Gemini" },
@@ -43,10 +42,10 @@ export interface ComponentGroup {
 }
 
 export const componentGroups: ComponentGroup[] = [
-  { name: "输入与输出", icon: "ph-chat-centered", items: ["Chat Input", "Chat Output", "Text Input", "Data Input"] },
-  { name: "数据与检索", icon: "ph-database", items: ["Astra DB", "PgVector", "Pinecone", "Qdrant", "Recursive Splitter", "Parser"] },
+  { name: "输入与输出", icon: "ph-chat-centered", items: ["Chat Input", "Chat Output", "Read File", "Type Convert"] },
+  { name: "数据与检索", icon: "ph-database", items: ["Astra DB", "PgVector", "Pinecone", "Qdrant", "Split Text", "Parser"] },
   { name: "模型", icon: "ph-brain", items: ["OpenAI", "Anthropic", "Ollama", "Hugging Face", "Azure OpenAI"] },
-  { name: "智能体与逻辑", icon: "ph-flow-arrow", items: ["Agent", "Tool Calling Agent", "Sequential Agent", "Loop", "Filter", "If-Else"] },
-  { name: "工具与集成", icon: "ph-wrench", items: ["API Request", "Calculator", "Python Code", "MCP Server", "MCP Client"] },
-  { name: "记忆与状态", icon: "ph-clock-counter-clockwise", items: ["Chat Memory", "Buffer Memory", "Vector Store Retriever"] },
+  { name: "智能体与逻辑", icon: "ph-flow-arrow", items: ["Agent", "MCP Tools", "Run Flow", "Loop", "If-Else", "Structured Output"] },
+  { name: "工具与集成", icon: "ph-wrench", items: ["API Request", "Web Search", "URL", "Python Interpreter", "Data Operations"] },
+  { name: "记忆与状态", icon: "ph-clock-counter-clockwise", items: ["Message History", "Memory Base", "Knowledge Base"] },
 ];

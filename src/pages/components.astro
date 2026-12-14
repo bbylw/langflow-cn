@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import { componentGroups as groups, ports } from '../data/site';
 ---
 
-<Layout title="组件生态 - Langflow" description="Langflow 组件分类、端口数据类型与自定义组件写法。核心组件加 Bundles，支持 Python 自定义。">
+<Layout title="组件生态 | Langflow" description="Langflow 组件分类、端口数据类型与自定义组件写法。核心组件加 Bundles，支持 Python 自定义。">
   <Header />
 
   <main id="main-content">
@@ -23,6 +23,7 @@ import { componentGroups as groups, ports } from '../data/site';
     </div>
 
     <!-- Grouped component catalog -->
+    <p id="component-count" class="sr-only" role="status" aria-live="polite"></p>
     <div class="wrap mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3" id="component-catalog">
       {groups.map((g) => (
         <div class="reveal card card-hover p-6" data-group={g.name}>
@@ -105,6 +106,7 @@ class MySplitter(Component):
   const input = document.getElementById("component-filter") as HTMLInputElement | null;
   const catalog = document.getElementById("component-catalog");
   const empty = document.getElementById("component-empty");
+  const count = document.getElementById("component-count");
   const cards = catalog ? Array.from(catalog.querySelectorAll<HTMLElement>("[data-group]")) : [];
   input?.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
@@ -121,5 +123,11 @@ class MySplitter(Component):
       if (show) visibleGroups += 1;
     });
     empty?.classList.toggle("hidden", visibleGroups > 0);
+    if (count) {
+      count.textContent =
+        visibleGroups > 0
+          ? `显示 ${visibleGroups} 组组件`
+          : "没有匹配的组件";
+    }
   });
 </script>

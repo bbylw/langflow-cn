@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FlowShot from '../components/FlowShot.astro';
+import Logo from '../components/Logo.astro';
 import { integrations, ports } from '../data/site';
 ---
 
@@ -49,31 +50,12 @@ import { integrations, ports } from '../data/site';
         <div class="marquee-track">
           <div class="marquee-half">
             {integrations.map((i) => (
-              <img
-                src={`https://cdn.simpleicons.org/${i.slug}/85868D`}
-                alt={i.name}
-                title={i.name}
-                width={26}
-                height={26}
-                loading="lazy"
-                decoding="async"
-                referrerpolicy="no-referrer"
-                class="h-[26px] w-auto opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
-              />
+              <Logo slug={i.slug} name={i.name} />
             ))}
           </div>
           <div class="marquee-half" aria-hidden="true">
             {integrations.map((i) => (
-              <img
-                src={`https://cdn.simpleicons.org/${i.slug}/85868D`}
-                alt=""
-                width={26}
-                height={26}
-                loading="lazy"
-                decoding="async"
-                referrerpolicy="no-referrer"
-                class="h-[26px] w-auto opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
-              />
+              <Logo slug={i.slug} name={i.name} decorative />
             ))}
           </div>
         </div>
@@ -265,9 +247,12 @@ agent.run(<span class="ok">"对比这两款产品的能耗"</span>)
         <div id="quick-install">
           <div class="cmt"># 桌面版之外，用 uv 安装 Python 包</div>
           <div>uv pip install langflow -U</div>
-          <div>uv run langflow run</div>
-          <div class="mt-4 cmt"># 或直接用 Docker</div>
-          <div>docker run -p 7860:7860 langflowai/langflow:latest</div>
+          <div class="cmt"># 在 .env 中设置 LANGFLOW_SUPERUSER_PASSWORD</div>
+          <div>uv run langflow run --env-file .env</div>
+          <div class="mt-4 cmt"># 或直接用 Docker（镜像默认要求登录）</div>
+          <div>docker run -p 7860:7860 \</div>
+          <div>&nbsp;&nbsp;-e LANGFLOW_SUPERUSER_PASSWORD=你的强密码 \</div>
+          <div>&nbsp;&nbsp;langflowai/langflow:latest</div>
           <div class="ok mt-4">→ http://127.0.0.1:7860</div>
         </div>
       </div>

@@ -19,20 +19,6 @@ export function initCopyButtons(root = document) {
       } catch {
         ok = false;
       }
-      if (!ok) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          ok = document.execCommand("copy");
-        } catch {
-          ok = false;
-        }
-        ta.remove();
-      }
       const label = btn.querySelector("[data-copy-label]");
       const original = label ? label.textContent : "";
       if (label) label.textContent = ok ? "已复制" : "复制失败";

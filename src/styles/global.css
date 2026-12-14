@@ -27,7 +27,7 @@
   --color-surface-2: #F4F5F1;
   --color-ink: #0B0B0F;
   --color-muted: #52535A;
-  --color-faint: #85868D;
+  --color-faint: #6E7077;
   --color-hair: rgba(11, 11, 15, 0.10);
   --color-hair-strong: rgba(11, 11, 15, 0.16);
 
@@ -100,6 +100,11 @@ html[data-theme="dark"] {
 }
 
 /* Skip link - visible on keyboard focus only */
+/* Keep anchor targets clear of the sticky header. */
+section[id], [id="features"], [id="editor"], [id="agents"], [id="install"] {
+  scroll-margin-top: 5.5rem;
+}
+
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -492,6 +497,12 @@ html[data-theme="dark"] .prose-docs pre.astro-code span { color: var(--shiki-dar
   gap: 3.25rem;
   padding-right: 3.25rem;
 }
+.logo-mark {
+  color: var(--color-faint);
+  opacity: 0.75;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+.logo-mark:hover { color: var(--color-ink); opacity: 1; }
 
 /* Copy-to-clipboard button for code panels */
 .copy-btn {
